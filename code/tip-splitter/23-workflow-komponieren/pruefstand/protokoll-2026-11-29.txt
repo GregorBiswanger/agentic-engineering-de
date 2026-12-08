@@ -1,0 +1,77 @@
+== Umgebung ==
+v22.23.5
+10.9.9
+git version 2.43.0
+2026-11-29T04:29Z
+Exit-Code npm ci: 0
+Version 6.0.3
+
+== 1. Voller Lauf (je zweimal, Dauer in ms) ==
+$ npm test
+Exit-Code: 0 · Dauer: 373 ms
+$ npm test
+Exit-Code: 0 · Dauer: 403 ms
+$ npm run lint
+Exit-Code: 0 · Dauer: 1549 ms
+$ npm run lint
+Exit-Code: 0 · Dauer: 563 ms
+$ npm run typecheck
+Exit-Code: 0 · Dauer: 900 ms
+$ npm run typecheck
+Exit-Code: 0 · Dauer: 847 ms
+
+== 2. Tests verkleinern ==
+$ node --test test/grenzfaelle.test.ts
+Exit-Code: 0 · Dauer: 115 ms
+# tests 2
+# pass 2
+# fail 0
+$ node --test --test-name-pattern="90,00" 
+Exit-Code: 0 · Dauer: 297 ms
+# tests 3
+# pass 3
+# fail 0
+# skipped 0
+--- welche Tests liefen mit dem Muster ---
+ok 1 - test/beispiel.test.ts
+ok 2 - 90,00 Euro, 0 %, 3 Personen: je 30 Euro, Trinkgeld 0 Euro
+ok 3 - test/iteration2.test.ts
+--- Gegenprobe: Muster ohne Treffer, Pfad ohne Datei ---
+$ node --test --test-name-pattern="gibt-es-nicht"
+Exit-Code: 0 · Dauer: 247 ms
+# tests 3
+# pass 3
+# fail 0
+$ node --test test/gibt-es-nicht.test.ts
+Exit-Code: 1 · Dauer: 28 ms
+$ node --test  (voll, zum Vergleich)
+Exit-Code: 0 · Dauer: 234 ms
+# tests 7
+
+== 3. Lint verkleinern ==
+$ npx eslint --max-warnings 0 src/split.ts
+Exit-Code: 0 · Dauer: 554 ms
+$ npx eslint . --max-warnings 0 --cache  (erster Lauf)
+Exit-Code: 0 · Dauer: 633 ms
+Cache-Datei .eslintcache angelegt: ja
+$ npx eslint . --max-warnings 0 --cache  (zweiter Lauf, nichts geändert)
+Exit-Code: 0 · Dauer: 564 ms
+$ git status --short
+?? .eslintcache
+
+== 4. Typprüfung inkrementell (tsconfig: noEmit true) ==
+$ npx tsc --incremental  (erster Lauf)
+Exit-Code: 0 · Dauer: 1171 ms
+Erzeugte .tsbuildinfo-Dateien: ./tsconfig.tsbuildinfo 
+Erzeugte .js-Dateien in src/ und test/: 0
+$ npx tsc --incremental  (zweiter Lauf, nichts geändert)
+Exit-Code: 0 · Dauer: 948 ms
+$ git status --short
+?? .eslintcache
+?? tsconfig.tsbuildinfo
+--- Gegenprobe: Typfehler, dann inkrementell prüfen ---
+$ npx tsc --incremental
+Exit-Code: 2 · Dauer: 938 ms
+src/split.ts(20,14): error TS2322: Type 'string' is not assignable to type 'number'.
+$ npx tsc --incremental  (nach Rücknahme)
+Exit-Code: 0 · Dauer: 976 ms

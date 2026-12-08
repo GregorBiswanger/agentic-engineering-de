@@ -1,0 +1,53 @@
+{
+  "repo": "<Pfad zu Deinem Tip Splitter>",
+  "varianten": [
+    {
+      "name": "ohne-fingerprint",
+      "ref": "eval-ohne-fingerprint"
+    },
+    {
+      "name": "mit-fingerprint",
+      "ref": "eval-mit-fingerprint"
+    }
+  ],
+  "aufgabenVerzeichnis": "aufgaben",
+  "gemeinsamVerzeichnis": "gemeinsam",
+  "ergebnisVerzeichnis": "ergebnisse",
+  "trials": 3,
+  "vorbereiten": [
+    "npm",
+    "ci"
+  ],
+  "pruefungen": {
+    "test": [
+      "npm",
+      "test"
+    ],
+    "lint": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "typecheck": [
+      "npm",
+      "run",
+      "typecheck"
+    ]
+  },
+  "agent": "claude-code",
+  "agentArgumente": [
+    "--model",
+    "sonnet",
+    "--effort",
+    "medium",
+    "--permission-mode",
+    "acceptEdits",
+    "--allowedTools",
+    "Bash(npm *)"
+  ],
+  "umgebung": {
+    "werkzeug": "<Werkzeug und Version>",
+    "modell": "<fest gewähltes Modell>",
+    "effort": "<Effort-Stufe>"
+  }
+}

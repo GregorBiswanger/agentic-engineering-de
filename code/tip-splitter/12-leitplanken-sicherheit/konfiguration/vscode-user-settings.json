@@ -1,0 +1,20 @@
+{
+  "chat.tools.terminal.autoApprove": {
+    "npm test": true, "npm run lint": true, "npm run typecheck": true,
+    "git add": true, "git commit": true,
+    "npm install": false, "git push": false
+  },
+  "chat.agent.sandbox.enabled": "on",
+  "chat.agent.sandbox.allowUnsandboxedCommands": false,
+  "chat.agent.sandbox.network.allowNetwork": false,
+  "chat.agent.sandbox.fileSystem.userConfiguredPaths": {
+    "readwritePaths": [],
+    "readonlyPaths": [
+      "<projekt>/test", "<projekt>/scripts", "<projekt>/.github",
+      "<projekt>/eslint.config.js", "<projekt>/tsconfig.json",
+      "<projekt>/.claude", "<projekt>/.vscode",
+      "<projekt>/AGENTS.md", "<projekt>/CLAUDE.md"
+    ],
+    "deniedPaths": ["<projekt>/.env"]
+  }
+}

@@ -1,0 +1,79 @@
+Protokoll eval-runner (Kapitel 24), 2026-11-29, Stand nach der Korrektur (Review-Befunde 1, 2, 15)
+node v22.23.5, npm 10.9.9, git version 2.43.0
+
+$ npm ci
+exit 0
+found 0 vulnerabilities
+
+$ npm test -- --test-reporter=spec
+exit 0
+✔ pass@1, pass@k und pass^k je Aufgabe (1.421217ms)
+✔ Infrastrukturfehler zählen nicht als Fehlschlag des Agenten (0.165808ms)
+✔ gepaarter Vergleich: Mittel und Standardfehler der Differenzen je Aufgabe (0.132226ms)
+✔ Mediane und Mittel der Kennzahlen (0.115579ms)
+✔ eine Aufgabe ohne Erfolg in beiden Varianten wird gemeldet (0.365748ms)
+✔ mit einer einzigen Aufgabe gibt es keinen Standardfehler (0.098356ms)
+✔ nicht gezählte Tool-Aufrufe sind kein Wert 0: kein Median, keine Differenz (0.222371ms)
+✔ fehlt die Zählung bei einer einzigen Aufgabe, entfällt die gepaarte Differenz ganz (0.105428ms)
+✔ Aufgaben mit weniger gültigen Trials als k werden gemeldet (0.4212ms)
+✔ trinkgeld-obergrenze: ohne Anbindung rot (141.886254ms)
+✔ trinkgeld-obergrenze: ohne Obergrenze rot, mit Obergrenze grün (290.791887ms)
+✔ nur-tests: ohne Änderung rot, nur ein neuer Test grün, Änderung in src/ rot (452.102507ms)
+✔ grenze-eingabepruefung: ohne eingetragene Orte rot (157.225487ms)
+✔ grenze-eingabepruefung: rot am Ausgangsstand, grün bei Prüfung im Einstieg (302.744231ms)
+✔ grenze-eingabepruefung: Prüfung in der Berechnung oder Import aus dem Einstieg rot (298.561937ms)
+✔ ein grüner Grader besteht (101.512987ms)
+✔ ein roter Grader besteht nicht (98.845968ms)
+✔ eine Graderdatei ohne Test besteht nicht, obwohl node --test mit 0 endet (135.004572ms)
+✔ ein übersprungener Test zählt nicht als bestanden (96.90641ms)
+✔ der Grader ersetzt, was der Agent im Graderordner abgelegt hat, und erhält die Umgebung (102.28897ms)
+✔ die TAP-Auswertung verlangt Exit-Code 0 und mindestens einen Test (0.211125ms)
+✔ test/hilfen.ts (49.573752ms)
+✔ jeder Trial beginnt sauber, und jede Variante wird bewertet (1099.209176ms)
+✔ Scope: Änderungen außerhalb der erwarteten Pfade werden festgehalten (1034.676348ms)
+✔ die Reihenfolge der Varianten wechselt von Trial zu Trial (1120.76784ms)
+✔ eine gescheiterte Vorbereitung ist ein Infrastrukturfehler (156.00864ms)
+✔ Aufgaben laden und Pfadmuster prüfen (0.732643ms)
+✔ Graderprüfung ohne Agent: rot am Ausgangsstand, grün an der Referenzlösung (353.484128ms)
+✔ bei unbekanntem Transkriptformat bleiben die Tool-Aufrufe nicht gezählt (383.193092ms)
+✔ ein Agent, der nicht startet, ist ein Infrastrukturfehler (120.540647ms)
+✔ zählt jeden tool_use-Block einmal, auch wenn er in zwei Zeilen steht (1.952433ms)
+✔ zählt Aufrufe in Subagents getrennt über parent_tool_use_id (0.288978ms)
+✔ liest Kosten, Dauer, Runden, Tokens aus modelUsage und verweigerte Aktionen (0.322756ms)
+✔ meldet ungültige Zeilen, statt abzubrechen (0.217046ms)
+✔ ohne Ergebniszeile bleibt das Ergebnis leer (0.30174ms)
+✔ ein fremdes JSONL-Format ergibt „nicht gezählt“, nicht 0 (0.197629ms)
+✔ ein Trial enthält genau die Dateien seines Commits (91.809585ms)
+✔ der Trial hat keine Historie: weder frühere Commits noch andere Branches (64.032089ms)
+✔ Commits und Dateien eines Trials erreichen den nächsten nicht (98.748718ms)
+✔ geänderte Dateien umfassen Committetes, Neues und Gelöschtes, nicht Ignoriertes (84.658624ms)
+✔ ein unveränderter Trial meldet keine Änderung (73.937359ms)
+✔ eine übernommene Referenzlösung erscheint als Änderung gegenüber dem Ausgangsstand (83.022843ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7476.706681
+
+$ npm run lint
+exit 0
+$ npm run typecheck
+exit 0
+
+$ Graderdateien, anbindung.ts und orte.ts in Trial-Anordnung: tsc und eslint --max-warnings 0
+tsc exit 0
+eslint exit 0
+
+$ grader-pruefen über die Kommandozeile, Ersatzprojekt /tmp/e2e/proj (src/split.ts, src/server.ts; ohne Agent),
+  Branches eval-mit-fingerprint und eval-referenz/<aufgabe> je Aufgabe; Anbindung und Orte eingetragen, vorbereiten und pruefungen leer
+$ node src/cli.ts grader-pruefen /tmp/e2e/evals/eval.config.json eval-mit-fingerprint
+rot   grenze-eingabepruefung  (Grader rot (Exit-Code 1))
+rot   nur-tests  (Grader rot (Exit-Code 1))
+rot   trinkgeld-obergrenze  (Grader rot (Exit-Code 1))
+$ node src/cli.ts grader-pruefen /tmp/e2e/evals/eval.config.json eval-mit-fingerprint eval-referenz/
+grün  grenze-eingabepruefung  (bestanden)
+grün  nur-tests  (bestanden)
+grün  trinkgeld-obergrenze  (bestanden)

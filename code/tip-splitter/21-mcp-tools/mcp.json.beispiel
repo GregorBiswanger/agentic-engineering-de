@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "wechselkurs": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/home/du/mcp/kurs/src/server.ts"],
+      "env": {
+        "KURSE_DATEI": "/home/du/mcp/kurs/testdaten/ezb-testkurse.xml"
+      }
+    }
+  }
+}

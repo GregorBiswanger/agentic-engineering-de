@@ -1,0 +1,38 @@
+== Umgebung ==
+git version 2.43.0
+
+== Fall 1: Definition behalten (nur diese Datei versionieren) ==
+$ git status --short
+ M eigene-datei.ts
+?? .claude/
+$ git status --short -uall   (Dateien in neuen Verzeichnissen)
+ M eigene-datei.ts
+?? .claude/agents/code-reviewer.md
+$ git add .claude/agents/code-reviewer.md
+$ git commit -m "Subagent code-reviewer ergänzen"
+Exit-Code: 0
+$ git status --short   (nur die fremde Änderung bleibt, unberührt)
+ M eigene-datei.ts
+$ git show --stat --oneline HEAD
+00d6483 Subagent code-reviewer ergänzen
+ .claude/agents/code-reviewer.md | 6 ++++++
+ 1 file changed, 6 insertions(+)
+Inhalt eigene-datei.ts: export const a = 2; // eigene, unfertige Änderung
+
+== Fall 2: Definition nicht behalten (nur diese Datei entfernen) ==
+$ git status --short
+ M eigene-datei.ts
+?? .claude/
+$ rm .claude/agents/code-reviewer.md
+Exit-Code: 0
+$ git status --short   (nur die fremde Änderung bleibt)
+ M eigene-datei.ts
+Inhalt eigene-datei.ts: export const a = 3; // eigene Änderung
+
+== Fall 3: saubere Basis, danach Etappenbasis ==
+$ git status --short   (erwartet: keine Ausgabe)
+Ausgabezeilen: 0
+$ git tag etappe-parallel
+Exit-Code: 0
+$ git diff --name-only etappe-parallel   (erwartet: keine Ausgabe; Definition liegt in der Basis)
+Ausgabezeilen: 0

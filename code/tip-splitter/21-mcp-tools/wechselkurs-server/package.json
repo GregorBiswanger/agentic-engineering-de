@@ -1,0 +1,27 @@
+{
+  "name": "wechselkurs-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kleiner MCP-Server (stdio, Spezifikation 2026-07-28) mit einem Werkzeug für Euro-Referenzkurse – Begleitcode zu Kapitel 21 des Buches „Agentic Engineering“",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.7",
+    "ajv": "8.20.0",
+    "eslint": "10.16.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
+  }
+}

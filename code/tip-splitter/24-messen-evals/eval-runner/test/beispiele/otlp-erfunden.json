@@ -1,0 +1,26 @@
+{
+  "_hinweis": "ERFUNDENE BEISPIELDATEN fuer die Tests des Eval-Runners im OTLP-JSON-Aufbau, keine Ausgabe eines echten Laufs",
+  "resourceSpans": [
+    {
+      "resource": { "attributes": [{ "key": "service.name", "value": { "stringValue": "copilot-chat" } }] },
+      "scopeSpans": [
+        {
+          "spans": [
+            { "traceId": "t1", "spanId": "a1", "name": "invoke_agent beispiel", "startTimeUnixNano": "1000000000", "endTimeUnixNano": "13500000000",
+              "attributes": [{ "key": "copilot_chat.turn_count", "value": { "intValue": "3" } }] },
+            { "traceId": "t1", "spanId": "c1", "parentSpanId": "a1", "name": "chat beispiel-modell", "startTimeUnixNano": "1100000000", "endTimeUnixNano": "3000000000",
+              "attributes": [{ "key": "gen_ai.usage.input_tokens", "value": { "intValue": "1200" } }, { "key": "gen_ai.usage.output_tokens", "value": { "intValue": "80" } }] },
+            { "traceId": "t1", "spanId": "e1", "parentSpanId": "a1", "name": "execute_tool read_file", "startTimeUnixNano": "3000000000", "endTimeUnixNano": "3100000000",
+              "attributes": [{ "key": "gen_ai.tool.name", "value": { "stringValue": "read_file" } }] },
+            { "traceId": "t1", "spanId": "e2", "parentSpanId": "a1", "name": "execute_tool read_file", "startTimeUnixNano": "3200000000", "endTimeUnixNano": "3300000000",
+              "attributes": [{ "key": "gen_ai.tool.name", "value": { "stringValue": "read_file" } }] },
+            { "traceId": "t1", "spanId": "e3", "parentSpanId": "a1", "name": "execute_tool run_in_terminal", "startTimeUnixNano": "3400000000", "endTimeUnixNano": "5000000000",
+              "attributes": [{ "key": "gen_ai.tool.name", "value": { "stringValue": "run_in_terminal" } }] },
+            { "traceId": "t1", "spanId": "c2", "parentSpanId": "a1", "name": "chat beispiel-modell", "startTimeUnixNano": "5000000000", "endTimeUnixNano": "9000000000",
+              "attributes": [{ "key": "gen_ai.usage.input_tokens", "value": { "intValue": "2500" } }, { "key": "gen_ai.usage.output_tokens", "value": { "intValue": "300" } }] }
+          ]
+        }
+      ]
+    }
+  ]
+}

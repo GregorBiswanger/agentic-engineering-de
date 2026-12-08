@@ -1,0 +1,12 @@
+AC-004   Gleichstand beim übrigen Cent: dieselbe Ausgabe, immer dieselbe Person
+Entwurf  [Inferred]: im Code eindeutig, keine Quelle widerspricht
+Baseline ohne Marker; „Validated by“ nennt eine Stellvertreter-Antwort
+
+Code     src/lib/shares.ts › getExpenseShares, Z. 124-127
+         Der Versatz ist der Hash der Ausgaben-Kennung modulo Personenzahl.
+         src/lib/shares.ts › apportion, Z. 82-88
+         Bei gleichem Rest entscheidet die um den Versatz gedrehte Reihenfolge.
+Test     src/lib/shares.test.ts, Z. 207-218
+  „gives the same expense the same split every time“
+         src/lib/shares.test.ts, Z. 220-238
+  „does not always offer the leftover minor unit to the same participant“

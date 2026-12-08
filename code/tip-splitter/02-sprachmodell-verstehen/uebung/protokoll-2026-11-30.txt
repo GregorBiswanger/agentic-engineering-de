@@ -1,0 +1,62 @@
+Datum: 2026-11-30T00:36Z · Node.js v22.23.5 · npm 10.9.9
+=== Fassung: fachlich ===
+--- Kopfzeilen entfernt? (erste Zeile der Datei im Projekt)
+export function splitBill(
+typecheck: bestanden
+lint: bestanden
+typecheck mit Tests: bestanden
+--- Tests mit dem Fehler aus dem Ticket (erwartet: Fall 36,67 / 36,67 / 36,66 scheitert, die übrigen bestehen)
+✔ der Test-Runner läuft (0.594816ms)
+✖ 100,00 Euro mit 10 % Trinkgeld auf drei Personen: 36,67 / 36,67 / 36,66 (3.542557ms)
+✔ ein Cent Rest: 10,00 Euro ohne Trinkgeld auf drei Personen: 3,34 / 3,33 / 3,33 (0.177712ms)
+✔ die Anteile ergeben zusammen den Gesamtbetrag (0.140837ms)
+✔ 0 Personen werden abgelehnt (0.391196ms)
+ℹ tests 5
+ℹ pass 4
+ℹ fail 1
+✖ failing tests:
+✖ 100,00 Euro mit 10 % Trinkgeld auf drei Personen: 36,67 / 36,67 / 36,66 (3.542557ms)
+--- Korrektur eingesetzt:
+28:    person < remainderCents ? shareCent + 1 : shareCent,
+--- Tests nach der Korrektur (erwartet: alle bestanden)
+✔ der Test-Runner läuft (0.59051ms)
+✔ 100,00 Euro mit 10 % Trinkgeld auf drei Personen: 36,67 / 36,67 / 36,66 (2.197585ms)
+✔ ein Cent Rest: 10,00 Euro ohne Trinkgeld auf drei Personen: 3,34 / 3,33 / 3,33 (0.173965ms)
+✔ die Anteile ergeben zusammen den Gesamtbetrag (0.114226ms)
+✔ 0 Personen werden abgelehnt (0.374972ms)
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+Tests nach der Korrektur: bestanden
+lint nach der Korrektur: bestanden
+=== Fassung: kryptisch ===
+--- Kopfzeilen entfernt? (erste Zeile der Datei im Projekt)
+export function calc(a: number, p: number, n: number): number[] {
+typecheck: bestanden
+lint: bestanden
+typecheck mit Tests: bestanden
+--- Tests mit dem Fehler aus dem Ticket (erwartet: Fall 36,67 / 36,67 / 36,66 scheitert, die übrigen bestehen)
+✔ der Test-Runner läuft (0.518752ms)
+✖ 100,00 Euro mit 10 % Trinkgeld auf drei Personen: 36,67 / 36,67 / 36,66 (2.796421ms)
+✔ ein Cent Rest: 10,00 Euro ohne Trinkgeld auf drei Personen: 3,34 / 3,33 / 3,33 (0.150035ms)
+✔ die Anteile ergeben zusammen den Gesamtbetrag (0.112313ms)
+✔ 0 Personen werden abgelehnt (0.366716ms)
+ℹ tests 5
+ℹ pass 4
+ℹ fail 1
+✖ failing tests:
+✖ 100,00 Euro mit 10 % Trinkgeld auf drei Personen: 36,67 / 36,67 / 36,66 (2.796421ms)
+--- Korrektur eingesetzt:
+17:  return s.map((x, i) => (i < r ? x + 1 : x));
+--- Tests nach der Korrektur (erwartet: alle bestanden)
+✔ der Test-Runner läuft (0.603314ms)
+✔ 100,00 Euro mit 10 % Trinkgeld auf drei Personen: 36,67 / 36,67 / 36,66 (2.368448ms)
+✔ ein Cent Rest: 10,00 Euro ohne Trinkgeld auf drei Personen: 3,34 / 3,33 / 3,33 (0.120548ms)
+✔ die Anteile ergeben zusammen den Gesamtbetrag (0.109019ms)
+✔ 0 Personen werden abgelehnt (0.314701ms)
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+Tests nach der Korrektur: bestanden
+lint nach der Korrektur: bestanden
+ERGEBNIS: wie erwartet

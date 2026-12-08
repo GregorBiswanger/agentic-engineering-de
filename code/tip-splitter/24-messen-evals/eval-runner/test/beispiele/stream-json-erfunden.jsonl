@@ -1,0 +1,11 @@
+{"type":"system","subtype":"init","session_id":"beispiel-0000","_hinweis":"ERFUNDENE BEISPIELDATEN fuer die Tests des Eval-Runners, keine Ausgabe eines echten Laufs"}
+{"type":"assistant","message":{"id":"msg_1","content":[{"type":"text","text":"Ich sehe mir die Struktur an."},{"type":"tool_use","id":"toolu_01","name":"Glob","input":{}}]},"parent_tool_use_id":null}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_01","content":"src/split.ts"}]},"parent_tool_use_id":null}
+{"type":"assistant","message":{"id":"msg_2","content":[{"type":"tool_use","id":"toolu_02","name":"Read","input":{}},{"type":"tool_use","id":"toolu_03","name":"Read","input":{}}]},"parent_tool_use_id":null}
+{"type":"assistant","message":{"id":"msg_2","content":[{"type":"tool_use","id":"toolu_03","name":"Read","input":{}}]},"parent_tool_use_id":null}
+{"type":"assistant","message":{"id":"msg_3","content":[{"type":"tool_use","id":"toolu_04","name":"Agent","input":{}}]},"parent_tool_use_id":null}
+{"type":"assistant","message":{"id":"msg_4","content":[{"type":"tool_use","id":"toolu_05","name":"Grep","input":{}}]},"parent_tool_use_id":"toolu_04"}
+{"type":"assistant","message":{"id":"msg_5","content":[{"type":"tool_use","id":"toolu_06","name":"Read","input":{}}]},"parent_tool_use_id":"toolu_04"}
+das ist keine JSON-Zeile
+{"type":"assistant","message":{"id":"msg_6","content":[{"type":"tool_use","id":"toolu_07","name":"Edit","input":{}},{"type":"tool_use","id":"toolu_08","name":"Bash","input":{}}]},"parent_tool_use_id":null}
+{"type":"result","subtype":"success","is_error":false,"duration_ms":41000,"num_turns":7,"total_cost_usd":0.1234,"usage":{"input_tokens":100,"output_tokens":50},"modelUsage":{"beispiel-modell-gross":{"inputTokens":1200,"outputTokens":300,"cacheReadInputTokens":5000,"cacheCreationInputTokens":800},"beispiel-modell-klein":{"inputTokens":400,"outputTokens":100,"cacheReadInputTokens":0,"cacheCreationInputTokens":0}},"permission_denials":[{"tool_name":"Bash"}]}

@@ -1,0 +1,19 @@
+Protokoll vom 01.12.2026 (Node v22.23.5, npm 10.9.9, git version 2.34.1)
+Ausgeführt in einer Kopie des Ordners; ohne Agent, ohne Modell.
+
+$ npm test
+# tests 56
+# pass 56
+# fail 0
+
+$ npm run lint
+> eslint . --max-warnings 0
+
+
+$ npm run typecheck
+> tsc
+
+
+$ pi-beispiel: npm run typecheck (@earendil-works/pi-coding-agent 1.7.0)
+> tsc
+

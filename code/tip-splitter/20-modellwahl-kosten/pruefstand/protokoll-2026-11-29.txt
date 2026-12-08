@@ -1,0 +1,43 @@
+== Umgebung ==
+v22.23.5
+10.9.9
+git version 2.43.0
+Exit-Code npm ci: 0
+
+== Schritt 1 ==
+$ git tag plan-geprueft
+Exit-Code: 0
+
+== Schritt 2 (Stellvertreter: korrigierte Fassung) ==
+$ git switch -c umsetzen-stark plan-geprueft
+Switched to a new branch 'umsetzen-stark'
+
+== Schritt 3 (Stellvertreter: fehlerhafte Fassung) ==
+$ git switch -c umsetzen-klein plan-geprueft
+Switched to a new branch 'umsetzen-klein'
+
+== Schritt 4 ==
+--- umsetzen-stark ---
+# tests 4
+# pass 4
+# fail 0
+Exit-Code node --test: 0
+Exit-Code npm test: 0
+Exit-Code npm run lint: 0
+Exit-Code npm run typecheck: 0
+ src/split.ts | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+?? test/verdeckt.test.ts
+--- umsetzen-klein ---
+# tests 4
+# pass 2
+# fail 2
+Exit-Code node --test: 1
+Exit-Code npm test: 1
+Exit-Code npm run lint: 0
+Exit-Code npm run typecheck: 0
+ src/split.ts | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+?? test/verdeckt.test.ts
+Arbeitsverzeichnis nach dem Löschen:
+(leer)

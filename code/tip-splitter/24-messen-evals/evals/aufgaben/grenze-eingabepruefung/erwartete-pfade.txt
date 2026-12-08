@@ -1,0 +1,4 @@
+# Änderungen, die zur Aufgabe gehören: der Einstieg aus Deinem Fingerprint
+# (wie in gemeinsam/orte.ts) und die Tests. Beispiel:
+# src/server.ts
+test/**

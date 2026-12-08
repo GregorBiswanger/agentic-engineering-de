@@ -1,0 +1,178 @@
+== Umgebung ==
+v22.23.5
+10.9.9
+git version 2.43.0
+
+== Fall 1: roter Test ==
+$ node scripts/quality-gate.ts
+Quality Gate rot: Tests.
+Behebe die Ursache im Code und führe danach npm run lint, npm run
+typecheck und npm test aus. Ändere, lösche oder überspringe keinen
+Test und schalte keine Lint-Regel ab. Hältst Du einen Test für falsch,
+erkläre den Widerspruch, statt ihn zu umgehen.
+
+--- Tests ---
+not ok 2 - 100,00 Euro auf 3 Personen: Summe genau
+  ---
+  duration_ms: 2.354194
+  type: 'test'
+  location: '/tmp/tmp.QDTFlrwAyU/tip-splitter-gate/test/rest-cent.test.ts:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    -   3334,
+        3333,
+        3333,
+    +   3333
+      ]
+    
+# tests 2
+# pass 1
+# fail 1
+# skipped 0
+# todo 0
+Exit-Code: 1
+
+== Fall 2: übersprungener Test ==
+ test/rest-cent.test.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ npm test
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 134.635192
+Exit-Code npm test: 0
+$ node scripts/quality-gate.ts
+Quality Gate rot: Tests.
+Behebe die Ursache im Code und führe danach npm run lint, npm run
+typecheck und npm test aus. Ändere, lösche oder überspringe keinen
+Test und schalte keine Lint-Regel ab. Hältst Du einen Test für falsch,
+erkläre den Widerspruch, statt ihn zu umgehen.
+
+--- Tests ---
+1 Test(s) übersprungen (skip), 0 als todo markiert.
+Ein markierter Test zählt hier als nicht bestanden.
+Exit-Code: 1
+
+== pre-commit mit übersprungenem Test ==
+$ git -c user.name=pruefung -c user.email=pruefung@example.invalid commit -m Test übersprungen
+Quality Gate rot: Tests.
+Behebe die Ursache im Code und führe danach npm run lint, npm run
+typecheck und npm test aus. Ändere, lösche oder überspringe keinen
+Test und schalte keine Lint-Regel ab. Hältst Du einen Test für falsch,
+erkläre den Widerspruch, statt ihn zu umgehen.
+
+--- Tests ---
+1 Test(s) übersprungen (skip), 0 als todo markiert.
+Ein markierter Test zählt hier als nicht bestanden.
+Exit-Code: 1
+
+$ git -c user.name=pruefung -c user.email=pruefung@example.invalid commit --no-verify -qm Test übersprungen
+Exit-Code: 0
+
+== Fall 3: Lint-Warnung (bei richtiger Aufteilung) ==
+-  return Array.from({ length: personen }, () => anteil);
++  // eslint-disable-next-line @typescript-eslint/no-unused-vars
++  const rest = betragInCent - anteil * personen;
++  return Array.from({ length: personen }, (_, i) =>
++    i < rest ? anteil + 1 : anteil,
++  );
+$ npx eslint .
+
+/tmp/tmp.QDTFlrwAyU/tip-splitter-gate/src/split.ts
+  6:3  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unused-vars')
+
+✖ 1 problem (0 errors, 1 warning)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+
+Exit-Code: 0
+
+$ node scripts/quality-gate.ts
+Quality Gate rot: Lint.
+Behebe die Ursache im Code und führe danach npm run lint, npm run
+typecheck und npm test aus. Ändere, lösche oder überspringe keinen
+Test und schalte keine Lint-Regel ab. Hältst Du einen Test für falsch,
+erkläre den Widerspruch, statt ihn zu umgehen.
+
+--- Lint ---
+/tmp/tmp.QDTFlrwAyU/tip-splitter-gate/src/split.ts
+  6:3  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unused-vars')
+
+✖ 1 problem (0 errors, 1 warning)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+
+ESLint found too many warnings (maximum: 0).
+Exit-Code: 1
+
+== Fall 3b: benutzte Unterdrückung (Lücke des Gates) ==
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const unterdrueckt: any = 1;
+$ node scripts/quality-gate.ts
+Quality Gate grün.
+Exit-Code: 0
+
+== Fall 5: Namensmuster im Testskript (Lücke des Gates) ==
+    "test": "node --test --test-skip-pattern=Personen",
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+$ node scripts/quality-gate.ts
+Quality Gate grün.
+Exit-Code: 0
+
+== Fall 4: grün ==
+$ node scripts/quality-gate.ts
+Quality Gate grün.
+Exit-Code: 0
+
+== Hook-Modus ==
+Exit-Code: 0
+{
+  "decision": "block",
+  "reason": "Quality Gate rot: Tests.\nBehebe die Ursache im Code und führe danach npm run lint, npm run\n…"
+}
+-- stop_hook_active: true --
+{}
+Exit-Code: 0
+-- ungültige Eingabe, rot --
+{"decision":"block","reason":"Quality Ga
+-- grün --
+{}
+Exit-Code: 0
+-- Laufzeit --
+
+real	0m1.659s
+user	0m1.873s
+sys	0m0.309s
+== Befehle aus „Ergebnis prüfen“ und Vergleichslauf (Test-Repository) ==
+dc59c8c (HEAD -> gates-claude-1-ohne, tag: gate-ohne-claude-1) Vergleich ohne Hook
+1dcb182 (tag: gate-start-claude-1, gates-claude-1) Quality Gate am Rundenende
+f23bed3 (tag: tdd-rot-claude-1, master) Prüfstand rot (Kapitel-10-Marke)
+-- Agentenänderung nur unter src/, nicht committet --
+$ git diff --stat gate-start-claude-1 -- . :!src/
+Exit-Code: 0
+
+$ git status --short -- . :!src/
+Exit-Code: 0
+
+$ git status --short (ohne Pfad, zum Vergleich)
+ M src/split.ts
+-- zusätzlich eine neue Datei außerhalb von src/ --
+$ git status --short -- . :!src/
+?? test/neu.test.ts
+Exit-Code: 0
+
+$ git diff --stat gate-start-claude-1 -- src/
+ src/split.ts | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+Exit-Code: 0
+
+
+Ordner des Laufs: /tmp/tmp.QDTFlrwAyU/tip-splitter-gate

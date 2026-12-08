@@ -1,0 +1,14 @@
+--- a/src/lib/schemas.ts
++++ b/src/lib/schemas.ts
+@@ -150,6 +155,16 @@ export const expenseFormSchema = z
+     } else if (tip > 0 && (expense.isReimbursement || expense.amount < 0)) {
+       tipIssue('tipNotAllowed')
+     } else if (expense.tipMode === 'PERCENT' && percent > 100) {
+       tipIssue('tipPercentMax')
+     } else if (
+       expense.originalAmount !== undefined
+         ? (expense.originalTipAmount ?? 0) > Math.max(expense.originalAmount, 0)
+         : tip > Math.max(expense.amount, 0)
+     ) {
+       tipIssue('tipMax')
+     }

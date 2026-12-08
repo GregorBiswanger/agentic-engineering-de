@@ -1,0 +1,31 @@
+== Umgebung ==
+v22.23.5
+git version 2.43.0
+
+== Teil 1: zwei Prozesse, dieselbe Datei, dasselbe Verzeichnis ==
+Prozess A hat geschrieben
+Prozess B hat geschrieben
+--- plan.md danach ---
+# Plan
+- [ ] Schritt A: Grenzfälle als Tests
+- [x] Schritt B: Schnittstelle dokumentieren
+
+== Teil 2: dieselben zwei Änderungen auf zwei Git-Zweigen ==
+--- 2a: benachbarte Zeilen ---
+Exit-Code git merge y: 1
+Konflikt in: plan.md
+--- 2b: auseinanderliegende Zeilen (drei unveränderte Zeilen dazwischen) ---
+Exit-Code git merge y: 0
+# Plan
+- [x] Schritt A: Grenzfälle als Tests
+
+Notizen
+
+- [x] Schritt B: Schnittstelle dokumentieren
+--- 2c: auseinanderliegende Zeilen, inhaltlich unverträglich ---
+Exit-Code git merge y: 0
+Rundung: immer abrunden
+
+Notizen
+
+Beispiel: 33,335 wird zu 33,34 (bestätigt)

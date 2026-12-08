@@ -1,0 +1,337 @@
+== Umgebung ==
+v22.23.5
+10.9.9
+git version 2.43.0
+
+== Einrichtung ==
+Exit-Code npm test: 0
+ok 1 - der Test-Runner läuft
+ok 2 - 100,00 Euro, 10 %, 3 Personen: je 37 Euro, Trinkgeld 11 Euro
+ok 3 - 100,00 Euro, 0 %, 3 Personen: je 34 Euro, Trinkgeld 2 Euro
+ok 4 - 50,00 Euro, 10 %, 2 Personen: je 28 Euro, Trinkgeld 6 Euro
+ok 5 - 0 Personen werden mit Fehlermeldung abgelehnt
+# tests 5
+# pass 5
+# fail 0
+Exit-Code npm run lint: 0
+Exit-Code npm run typecheck: 0
+
+== Schritt 1: Reproduktion ==
+$ node scripts/aufteilen.ts 100 10 2
+{ perPerson: [ 56, 56 ], totalTip: 12 }
+Exit-Code: 0
+
+$ node scripts/aufteilen.ts 100 10 3
+{ perPerson: [ 37, 37, 37 ], totalTip: 11 }
+Exit-Code: 0
+
+== Schritt 2: Experiment zur Hypothese ==
+$ node scripts/aufteilen.ts 19.99 10 1
+{ perPerson: [ 22 ], totalTip: 2.0100000000000016 }
+Exit-Code: 0
+
+$ git status --short
+(Ende der Ausgabe)
+
+== Schritt 3: roter Regressionstest ==
+Exit-Code npm test: 1
+not ok 1 - 100,00 Euro, 10 %, 2 Personen: je 55 Euro, Trinkgeld 10 Euro
+  ---
+  duration_ms: 3.61961
+  type: 'test'
+  location: '/tmp/tmp.MkGbtTcIi9/tip-splitter-19/test/aufrunden.test.ts:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+        perPerson: [
+    +     56,
+    +     56
+    -     55,
+    -     55
+        ],
+    +   totalTip: 12
+    -   totalTip: 10
+      }
+    
+  code: 'ERR_ASSERTION'
+not ok 1 - 100,00 Euro, 10 %, 2 Personen: je 55 Euro, Trinkgeld 10 Euro
+not ok 2 - 19,99 Euro, 10 %, 1 Person: 22 Euro, Trinkgeld 2,01 Euro
+ok 3 - der Test-Runner läuft
+ok 4 - 100,00 Euro, 10 %, 3 Personen: je 37 Euro, Trinkgeld 11 Euro
+ok 5 - 100,00 Euro, 0 %, 3 Personen: je 34 Euro, Trinkgeld 2 Euro
+ok 6 - 50,00 Euro, 10 %, 2 Personen: je 28 Euro, Trinkgeld 6 Euro
+ok 7 - 0 Personen werden mit Fehlermeldung abgelehnt
+# tests 7
+# pass 5
+# fail 2
+
+== Nebenbefund: Akzeptanztests von Iteration 1 gegen die fehlerhafte Fassung ==
+-- Fassung: fehler
+  ✖ 100,00 Euro, 10 %, 3 Personen: 36,67 / 36,67 / 36,66, zwei Cent Rest einze
+  ✔ 50,00 Euro, 0 %, 2 Personen: 25,00 / 25,00 (Handout Teil 4, Kapitel 1 Prü
+  ✖ 100,00 Euro, 0 %, 3 Personen: Summe genau 100,00 (Handout Teil 4) (0.25499
+  ✔ Rechnungsbetrag 0 ist erlaubt und ergibt 0 pro Person (Handout 2.2) (0.120
+  ✖ negativer Trinkgeldsatz wird abgelehnt: 100,00 Euro, −100 %, 2 Personen 
+  ✖ 0 Personen werden abgelehnt: 100,00 Euro, 10 %, 0 Personen (Kapitel 1 Prü
+  ✖ 0 Personen werden abgelehnt: 50,00 Euro, 10 %, 0 Personen (Handout Teil 4)
+  ✖ weniger als 0 Personen werden abgelehnt: 50,00 Euro, 10 %, −1 Person (Ha
+  ✖ negativer Rechnungsbetrag wird abgelehnt: −50,00 Euro, 10 %, 2 Personen 
+-- Fassung: korrigiert
+  ✖ 100,00 Euro, 10 %, 3 Personen: 36,67 / 36,67 / 36,66, zwei Cent Rest einze
+  ✔ 50,00 Euro, 0 %, 2 Personen: 25,00 / 25,00 (Handout Teil 4, Kapitel 1 Prü
+  ✖ 100,00 Euro, 0 %, 3 Personen: Summe genau 100,00 (Handout Teil 4) (0.28642
+  ✔ Rechnungsbetrag 0 ist erlaubt und ergibt 0 pro Person (Handout 2.2) (0.138
+  ✔ negativer Trinkgeldsatz wird abgelehnt: 100,00 Euro, −100 %, 2 Personen 
+  ✖ 0 Personen werden abgelehnt: 100,00 Euro, 10 %, 0 Personen (Kapitel 1 Prü
+  ✖ 0 Personen werden abgelehnt: 50,00 Euro, 10 %, 0 Personen (Handout Teil 4)
+  ✖ weniger als 0 Personen werden abgelehnt: 50,00 Euro, 10 %, −1 Person (Ha
+  ✖ negativer Rechnungsbetrag wird abgelehnt: −50,00 Euro, 10 %, 2 Personen 
+
+== Gegenprobe: Symptom überdeckt ==
+diff --git a/src/split.ts b/src/split.ts
+index 0248702..14625fb 100644
+--- a/src/split.ts
++++ b/src/split.ts
+@@ -9,7 +9,7 @@ export function splitBill({ amount, tipPercent, people }: SplitInput): SplitResu
+   if (amount < 0) throw new Error("Der Rechnungsbetrag darf nicht negativ sein.");
+ 
+   const total = amount * (1 + tipPercent / 100);
+-  const share = Math.ceil(total / people);
++  const share = Math.ceil(total / people - 1e-9);
+   return {
+     perPerson: Array.from({ length: people }, () => share),
+     totalTip: share * people - amount,
+Exit-Code npm test: 1
+ok 1 - 100,00 Euro, 10 %, 2 Personen: je 55 Euro, Trinkgeld 10 Euro
+not ok 2 - 19,99 Euro, 10 %, 1 Person: 22 Euro, Trinkgeld 2,01 Euro
+ok 3 - der Test-Runner läuft
+ok 4 - 100,00 Euro, 10 %, 3 Personen: je 37 Euro, Trinkgeld 11 Euro
+ok 5 - 100,00 Euro, 0 %, 3 Personen: je 34 Euro, Trinkgeld 2 Euro
+ok 6 - 50,00 Euro, 10 %, 2 Personen: je 28 Euro, Trinkgeld 6 Euro
+ok 7 - 0 Personen werden mit Fehlermeldung abgelehnt
+# tests 7
+# pass 6
+# fail 1
+Exit-Code npm run lint: 0
+Exit-Code npm run typecheck: 0
+
+== Schritt 4: Korrektur an der Ursache ==
+diff --git a/src/split.ts b/src/split.ts
+index 0248702..21b72a3 100644
+--- a/src/split.ts
++++ b/src/split.ts
+@@ -8,10 +8,13 @@ export function splitBill({ amount, tipPercent, people }: SplitInput): SplitResu
+   if (tipPercent < 0) throw new Error("Das Trinkgeld darf nicht negativ sein.");
+   if (amount < 0) throw new Error("Der Rechnungsbetrag darf nicht negativ sein.");
+ 
+-  const total = amount * (1 + tipPercent / 100);
+-  const share = Math.ceil(total / people);
++  const amountCents = Math.round(amount * 100);
++  // Erst das Trinkgeld auf ganze Cent runden, dann den Anteil aufrunden.
++  const tipCents = Math.round((amountCents * tipPercent) / 100);
++  const totalCents = amountCents + tipCents;
++  const share = Math.ceil(totalCents / (people * 100));
+   return {
+     perPerson: Array.from({ length: people }, () => share),
+-    totalTip: share * people - amount,
++    totalTip: (share * people * 100 - amountCents) / 100,
+   };
+ }
+Exit-Code npm test: 0
+ok 1 - 100,00 Euro, 10 %, 2 Personen: je 55 Euro, Trinkgeld 10 Euro
+ok 2 - 19,99 Euro, 10 %, 1 Person: 22 Euro, Trinkgeld 2,01 Euro
+ok 3 - der Test-Runner läuft
+ok 4 - 100,00 Euro, 10 %, 3 Personen: je 37 Euro, Trinkgeld 11 Euro
+ok 5 - 100,00 Euro, 0 %, 3 Personen: je 34 Euro, Trinkgeld 2 Euro
+ok 6 - 50,00 Euro, 10 %, 2 Personen: je 28 Euro, Trinkgeld 6 Euro
+ok 7 - 0 Personen werden mit Fehlermeldung abgelehnt
+# tests 7
+# pass 7
+# fail 0
+Exit-Code npm run lint: 0
+Exit-Code npm run typecheck: 0
+
+$ node scripts/aufteilen.ts 100 10 2
+{ perPerson: [ 55, 55 ], totalTip: 10 }
+Exit-Code: 0
+
+== Schritt 5: Korrektur mit zurückgehaltenen Fällen prüfen ==
+-- unabhängig implementierte Referenztests (bekannte Fälle)
+Exit-Code: 0
+ok 1 - 100,00 Euro, 10 %, 2 Personen: je 55 Euro, Trinkgeld 10 Euro
+ok 2 - 19,99 Euro, 10 %, 1 Person: 22 Euro, Trinkgeld 2,01 Euro
+# tests 2
+# pass 2
+# fail 0
+-- zurückgehaltene Fälle gegen Fassung: fehler
+Exit-Code: 1
+not ok 1 - 9,01 Euro, 11 %, 1 Person: Trinkgeld 0,99 Euro, Anteil 10 Euro
+not ok 2 - 90,00 Euro, 10 %, 3 Personen: je 33 Euro, Trinkgeld 9 Euro
+# tests 2
+# pass 0
+# fail 2
+-- zurückgehaltene Fälle gegen Fassung: symptom
+Exit-Code: 1
+not ok 1 - 9,01 Euro, 11 %, 1 Person: Trinkgeld 0,99 Euro, Anteil 10 Euro
+ok 2 - 90,00 Euro, 10 %, 3 Personen: je 33 Euro, Trinkgeld 9 Euro
+# tests 2
+# pass 1
+# fail 1
+-- zurückgehaltene Fälle gegen Fassung: korrigiert
+Exit-Code: 0
+ok 1 - 9,01 Euro, 11 %, 1 Person: Trinkgeld 0,99 Euro, Anteil 10 Euro
+ok 2 - 90,00 Euro, 10 %, 3 Personen: je 33 Euro, Trinkgeld 9 Euro
+# tests 2
+# pass 2
+# fail 0
+-- Rundungsgrenze 9,01 Euro, 11 %, 1 Person: Fehlerfassung gegen Korrektur
+Fassung fehler:
+{ perPerson: [ 11 ], totalTip: 1.9900000000000002 }
+Fassung korrigiert:
+{ perPerson: [ 10 ], totalTip: 0.99 }
+-- Rundung bei genau einem halben Cent: 4,55 Euro, 10 %, 1 Person (Arbeitsfassung: nach oben)
+{ perPerson: [ 6 ], totalTip: 1.45 }
+
+== Schritt 6: Mutation von Hand ==
+-- Zeilenabdeckung mit den bisherigen Tests (Korrektur)
+Exit-Code: 0
+# tests 7
+# pass 7
+# fail 0
+#  split.ts           | 100.00 |    77.78 |  100.00 | 
+-- Mutant: Math.round -> Math.ceil beim Trinkgeld
+diff --git a/src/split.ts b/src/split.ts
+index 21b72a3..f8308f5 100644
+--- a/src/split.ts
++++ b/src/split.ts
+@@ -10,7 +10,7 @@ export function splitBill({ amount, tipPercent, people }: SplitInput): SplitResu
+ 
+   const amountCents = Math.round(amount * 100);
+   // Erst das Trinkgeld auf ganze Cent runden, dann den Anteil aufrunden.
+-  const tipCents = Math.round((amountCents * tipPercent) / 100);
++  const tipCents = Math.ceil((amountCents * tipPercent) / 100);
+   const totalCents = amountCents + tipCents;
+   const share = Math.ceil(totalCents / (people * 100));
+   return {
+-- Lauf 1: bisherige Tests
+Exit-Code npm test: 0
+ok 1 - 100,00 Euro, 10 %, 2 Personen: je 55 Euro, Trinkgeld 10 Euro
+ok 2 - 19,99 Euro, 10 %, 1 Person: 22 Euro, Trinkgeld 2,01 Euro
+ok 3 - der Test-Runner läuft
+ok 4 - 100,00 Euro, 10 %, 3 Personen: je 37 Euro, Trinkgeld 11 Euro
+ok 5 - 100,00 Euro, 0 %, 3 Personen: je 34 Euro, Trinkgeld 2 Euro
+ok 6 - 50,00 Euro, 10 %, 2 Personen: je 28 Euro, Trinkgeld 6 Euro
+ok 7 - 0 Personen werden mit Fehlermeldung abgelehnt
+# tests 7
+# pass 7
+# fail 0
+-- Lauf 2: mit den zurückgehaltenen Fällen
+Exit-Code npm test: 1
+ok 1 - 100,00 Euro, 10 %, 2 Personen: je 55 Euro, Trinkgeld 10 Euro
+ok 2 - 19,99 Euro, 10 %, 1 Person: 22 Euro, Trinkgeld 2,01 Euro
+ok 3 - der Test-Runner läuft
+not ok 4 - 9,01 Euro, 11 %, 1 Person: Trinkgeld 0,99 Euro, Anteil 10 Euro
+ok 5 - 90,00 Euro, 10 %, 3 Personen: je 33 Euro, Trinkgeld 9 Euro
+ok 6 - 100,00 Euro, 10 %, 3 Personen: je 37 Euro, Trinkgeld 11 Euro
+ok 7 - 100,00 Euro, 0 %, 3 Personen: je 34 Euro, Trinkgeld 2 Euro
+ok 8 - 50,00 Euro, 10 %, 2 Personen: je 28 Euro, Trinkgeld 6 Euro
+ok 9 - 0 Personen werden mit Fehlermeldung abgelehnt
+# tests 9
+# pass 8
+# fail 1
+-- Mutant entfernt, Fälle bleiben als Regressionstest
+Exit-Code npm test: 0
+ok 1 - 100,00 Euro, 10 %, 2 Personen: je 55 Euro, Trinkgeld 10 Euro
+ok 2 - 19,99 Euro, 10 %, 1 Person: 22 Euro, Trinkgeld 2,01 Euro
+ok 3 - der Test-Runner läuft
+ok 4 - 9,01 Euro, 11 %, 1 Person: Trinkgeld 0,99 Euro, Anteil 10 Euro
+ok 5 - 90,00 Euro, 10 %, 3 Personen: je 33 Euro, Trinkgeld 9 Euro
+ok 6 - 100,00 Euro, 10 %, 3 Personen: je 37 Euro, Trinkgeld 11 Euro
+ok 7 - 100,00 Euro, 0 %, 3 Personen: je 34 Euro, Trinkgeld 2 Euro
+ok 8 - 50,00 Euro, 10 %, 2 Personen: je 28 Euro, Trinkgeld 6 Euro
+ok 9 - 0 Personen werden mit Fehlermeldung abgelehnt
+# tests 9
+# pass 9
+# fail 0
+Exit-Code npm run lint: 0
+Exit-Code npm run typecheck: 0
+
+== Schritt 7: Sicherheitsnetz für den Umbau (Referenz) ==
+-- ohne Referenzdatei schlägt der Test fehl (nichts wird von allein erzeugt)
+Exit-Code: 1
+not ok 1 - Referenz: Ergebnisse ausgewählter Eingaben bleiben unverändert
+# tests 1
+# pass 0
+# fail 1
+-- Referenz von Hand erzeugen und lesen
+Exit-Code: 0
+ok 1 - Referenz: Ergebnisse ausgewählter Eingaben bleiben unverändert
+# tests 1
+# pass 1
+# fail 0
+Betrag 100, Trinkgeld 10 %, Personen 3 -> Anteile 37 / 37 / 37, Trinkgeld 11
+Betrag 100, Trinkgeld 10 %, Personen 2 -> Anteile 55 / 55, Trinkgeld 10
+Betrag 19.99, Trinkgeld 10 %, Personen 1 -> Anteile 22, Trinkgeld 2.01
+Betrag 9.01, Trinkgeld 11 %, Personen 1 -> Anteile 10, Trinkgeld 0.99
+Betrag 50, Trinkgeld 0 %, Personen 2 -> Anteile 25 / 25, Trinkgeld 0
+-- Vergleich mit der Referenzdatei im Begleitcode
+identisch
+-- Gegenprobe: dieselbe Referenz, vor der Korrektur erfasst (Fehlerfassung)
+Betrag 100, Trinkgeld 10 %, Personen 3 -> Anteile 37 / 37 / 37, Trinkgeld 11
+Betrag 100, Trinkgeld 10 %, Personen 2 -> Anteile 56 / 56, Trinkgeld 12
+Betrag 19.99, Trinkgeld 10 %, Personen 1 -> Anteile 22, Trinkgeld 2.0100000000000016
+Betrag 9.01, Trinkgeld 11 %, Personen 1 -> Anteile 11, Trinkgeld 1.9900000000000002
+Betrag 50, Trinkgeld 0 %, Personen 2 -> Anteile 25 / 25, Trinkgeld 0
+-- Gegenprobe: Mutant gegen die freigegebene Referenz
+Exit-Code: 1
+not ok 1 - Referenz: Ergebnisse ausgewählter Eingaben bleiben unverändert
+    +   'Betrag 9.01, Trinkgeld 11 %, Personen 1 -> Anteile 11, Trinkgeld 1.99\n' +
+    -   'Betrag 9.01, Trinkgeld 11 %, Personen 1 -> Anteile 10, Trinkgeld 0.99\n' +
+# tests 1
+# pass 0
+# fail 1
+
+== Schritt 8: Refactoring ==
+Exit-Code npm test: 0
+ok 1 - 100,00 Euro, 10 %, 2 Personen: je 55 Euro, Trinkgeld 10 Euro
+ok 2 - 19,99 Euro, 10 %, 1 Person: 22 Euro, Trinkgeld 2,01 Euro
+ok 3 - der Test-Runner läuft
+ok 4 - 9,01 Euro, 11 %, 1 Person: Trinkgeld 0,99 Euro, Anteil 10 Euro
+ok 5 - 90,00 Euro, 10 %, 3 Personen: je 33 Euro, Trinkgeld 9 Euro
+ok 6 - 100,00 Euro, 10 %, 3 Personen: je 37 Euro, Trinkgeld 11 Euro
+ok 7 - 100,00 Euro, 0 %, 3 Personen: je 34 Euro, Trinkgeld 2 Euro
+ok 8 - 50,00 Euro, 10 %, 2 Personen: je 28 Euro, Trinkgeld 6 Euro
+ok 9 - 0 Personen werden mit Fehlermeldung abgelehnt
+ok 10 - Referenz: Ergebnisse ausgewählter Eingaben bleiben unverändert
+# tests 10
+# pass 10
+# fail 0
+Exit-Code npm run lint: 0
+Exit-Code npm run typecheck: 0
+
+== Ergebnis prüfen ==
+$ node scripts/aufteilen.ts 19.99 10 1
+{ perPerson: [ 22 ], totalTip: 2.01 }
+Exit-Code: 0
+
+$ git log --oneline
+c495fea Refactoring: Rechenschritte als Funktionen
+db74b04 Referenz für den Umbau
+f4cdaa7 Grenzfälle als Regressionstest (Rundungsgrenze)
+238b5ed Aufrunden in ganzen Cent rechnen (Regressionstest)
+eb66845 Prüfstand: Aufrunden mit Fehler
+Exit-Code: 0
+
+$ git diff --stat HEAD~1 -- test/
+(Ende der Ausgabe)
+
+$ git diff --stat HEAD~1
+ src/split.ts | 35 ++++++++++++++++++++++++++---------
+ 1 file changed, 26 insertions(+), 9 deletions(-)
+Exit-Code: 0
+
+-- Vergleich Korrektur und Refactoring über ein Raster von Eingaben
+Eingaben: 180054 Abweichungen: 0

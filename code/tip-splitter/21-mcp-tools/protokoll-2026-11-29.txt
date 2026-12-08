@@ -1,0 +1,51 @@
+Protokoll Kapitel 21, Wechselkurs-Server – ausgeführt am 2026-11-29 (Nachkorrektur: SDK-Variante) in der Arbeitsumgebung, Tests ohne Netzzugriff (unshare -rn), Node.js v22.23.5, npm 10.9.9
+
+$ node --test   (ohne Netz; entspricht npm test)
+ok 1 - liest Kursdatum und Kurse aus der Datei im EZB-Format
+ok 2 - rechnet 55,00 Euro in US-Dollar um und nennt Kurs und Datum
+ok 3 - Yen ohne Nachkommastellen
+ok 4 - unbekannte Währung: Fehler nennt die verfügbaren Codes
+ok 5 - Betrag als Euro mit Komma oder negativ wird abgelehnt
+ok 6 - Zielwährung Euro und Kleinschreibung werden abgelehnt
+ok 7 - Datei ohne Kursdatum wird nicht still akzeptiert
+ok 8 - server/discover entspricht DiscoverResult
+ok 9 - tools/list entspricht ListToolsResult
+ok 10 - tools/call entspricht CallToolResult, auch im Fehlerfall
+ok 11 - falsche Version entspricht UnsupportedProtocolVersionError
+ok 12 - SDK-Variante: discover, tools/list und tools/call entsprechen dem Schema
+ok 13 - SDK-Variante: ältere Hosts mit initialize
+ok 14 - server/discover, tools/list und tools/call über stdio
+ok 15 - Ausführungsfehler mit isError, Protokollfehler als JSON-RPC-Fehler
+ok 16 - fremde Version abgelehnt, Anfrage ohne Version vor initialize auch
+ok 17 - stdout enthält nur JSON-RPC-Nachrichten, Protokolle gehen nach stderr
+ok 18 - ältere Hosts: initialize, dann tools/list und tools/call ohne _meta
+ok 19 - Anfrage ohne Pflichtfeld clientCapabilities wird mit -32602 abgewiesen
+# tests 19
+# pass 19
+# fail 0
+
+$ npm run lint
+> wechselkurs-server@0.1.0 lint
+> eslint . --max-warnings 0
+
+Rückgabewert 0
+$ npm run typecheck
+> wechselkurs-server@0.1.0 typecheck
+> tsc
+
+Rückgabewert 0
+
+$ KURSE_DATEI=testdaten/ezb-testkurse.xml node src/server.ts < anfragen/tools-list.json
+[wechselkurs-server] Kursdatei testdaten/ezb-testkurse.xml, Kursdatum 2026-11-27, 4 Währungen
+[wechselkurs-server] Host spricht Revision 2026-07-28
+{"jsonrpc":"2.0","id":1,"result":{"resultType":"complete","ttlMs":3600000,"cacheScope":"public","tools":[{"name":"ezb_euro_umrechnen","title":"Euro umrechnen (EZB-Referenzkurs)","description":"Rechnet einen Euro-Betrag mit dem Euro-Referenzkurs der EZB in eine andere Währung um. Betrag in Cent angeben (5500 für 55,00 Euro). Liefert Betrag, Kurs und Kursdatum. Referenzkurse dienen nur der Information, nicht für Zahlungen.","inputSchema":{"type":"object","properties":{"betragCent":{"type":"integer","minimum":0,"description":"Euro-Betrag in Cent, etwa 5500 für 55,00 Euro"},"zielwaehrung":{"type":"string","pattern":"^[A-Z]{3}$","description":"ISO-4217-Code der Zielwährung, etwa USD"}},"required":["betragCent","zielwaehrung"],"additionalProperties":false},"annotations":{"readOnlyHint":true,"openWorldHint":false}}]}}
+
+$ KURSE_DATEI=testdaten/ezb-testkurse.xml node src/kurs.ts 5500 USD
+55.00 EUR = 60.50 USD (Referenzkurs 1.1 vom 2026-11-27). Referenzkurse dienen nur der Information, nicht für Zahlungen.
+
+Hinweise:
+- npm install der Abhängigkeiten lief vorher mit Zugriff auf die npm-Registry. src/server.ts und src/kurs.ts brauchen zur Laufzeit nur Node.js ab 22.18; src/server-sdk.ts braucht @modelcontextprotocol/server 2.4.0 und zod 4.6.7.
+- npm view am 29.11.2026: @modelcontextprotocol/server latest 2.4.0 (veröffentlicht 23.10.2026), 2.0.0 vom 27.07.2026; das Paket-README nennt v2 die stabile Linie mit Umsetzung der Spezifikation 2026-07-28. @modelcontextprotocol/sdk 1.32.2 (v1) setzt LATEST_PROTOCOL_VERSION = "2025-11-25".
+- test/schema.test.ts und test/server-sdk.test.ts prüfen die Antworten gegen testdaten/mcp-schema-2026-07-28.json (Kopie von schema/2026-07-28/schema.json, Repository modelcontextprotocol, Commit 1f91d49). Gegenprobe: ohne ttlMs/cacheScope schlägt der Test fehl.
+- Die Kurse in testdaten/ezb-testkurse.xml sind fiktiv.
+- Mit GitHub Copilot oder Claude Code als Host: ungeprüft (Lauf beim Autor).

@@ -1,0 +1,22 @@
+{
+  "name": "tip-splitter",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tip Splitter – Praxisbeispiel zum Buch „Agentic Engineering“ (leerer Startzustand)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.7",
+    "eslint": "10.16.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

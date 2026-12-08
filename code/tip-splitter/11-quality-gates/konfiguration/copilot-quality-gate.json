@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "agentStop": [
+      {
+        "type": "command",
+        "command": "node scripts/quality-gate.ts --hook",
+        "cwd": ".",
+        "timeoutSec": 120
+      }
+    ]
+  }
+}

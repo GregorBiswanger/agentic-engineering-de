@@ -1,0 +1,9 @@
+{
+  "chat.tools.edits.autoApprove": {
+    "**/src/**": true,
+    "**/test/**": false, "**/scripts/**": false, "**/.github/**": false,
+    "**/eslint.config.js": false, "**/package.json": false,
+    "**/tsconfig.json": false, "**/.claude/**": false, "**/.vscode/**": false,
+    "**/AGENTS.md": false, "**/CLAUDE.md": false, "**/.env": false
+  }
+}

@@ -1,0 +1,25 @@
+Protokoll vom 01.12.2026, Lektorat Runde 2 (Node v22.23.5, npm 10.9.9, git 2.34.1)
+Ausgeführt in einer Kopie des Ordners außerhalb des Projekts (/tmp), ohne Agent, ohne Modell.
+Zuerst ohne npm ci: npm test lief (56 von 56 bestanden, ohne installierte Pakete); die Befehle des Runners brauchen keine Pakete.
+
+v22.23.5
+$ npm ci (Netz verfügbar)
+added 99 packages, and audited 100 packages in 1s
+$ npm test
+# tests 58
+# pass 58
+# fail 0
+$ npm run lint
+> eslint . --max-warnings 0
+
+$ npm run typecheck
+> tsc
+
+
+$ node src/cli.ts grader-pruefen ... -a (Ersatzprojekt, ohne Agent)
+rot   trinkgeld-obergrenze  (Grader rot (Exit-Code 1))
+grün  trinkgeld-obergrenze  (bestanden)
+rot   trinkgeld-obergrenze  (Grader rot (Exit-Code 1))
+
+Ebenfalls an einem Ersatzprojekt ohne Agent: trial-anlegen, erfassen (zweites erfassen abgelehnt), auswerten manuell.
+Nicht ausgeführt: Lauf mit echtem Agent (Copilot in VS Code, Claude Code), claude/copilot-Aufrufe, Pi-Beispiel, Isolationsprüfung.

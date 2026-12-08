@@ -1,0 +1,21 @@
+{
+  "name": "pi-messen",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kleines Instrumentierungsbeispiel mit dem Pi Coding Agent – Begleitcode zu Kapitel 24",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "messen": "node src/messen.ts"
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "6.0.3"
+  }
+}

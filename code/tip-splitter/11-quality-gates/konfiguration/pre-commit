@@ -1,0 +1,4 @@
+#!/bin/sh
+# Quality Gate vor jedem Commit (Kapitel 11). Einmal je Klon aktivieren:
+#   git config core.hooksPath .githooks
+exec node scripts/quality-gate.ts

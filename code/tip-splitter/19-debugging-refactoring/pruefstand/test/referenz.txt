@@ -1,0 +1,5 @@
+Betrag 100, Trinkgeld 10 %, Personen 3 -> Anteile 37 / 37 / 37, Trinkgeld 11
+Betrag 100, Trinkgeld 10 %, Personen 2 -> Anteile 55 / 55, Trinkgeld 10
+Betrag 19.99, Trinkgeld 10 %, Personen 1 -> Anteile 22, Trinkgeld 2.01
+Betrag 9.01, Trinkgeld 11 %, Personen 1 -> Anteile 10, Trinkgeld 0.99
+Betrag 50, Trinkgeld 0 %, Personen 2 -> Anteile 25 / 25, Trinkgeld 0

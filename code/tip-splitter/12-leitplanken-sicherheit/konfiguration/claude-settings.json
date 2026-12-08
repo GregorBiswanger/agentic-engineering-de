@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit(./src/**)", "Bash(npm test)", "Bash(npm run lint)",
+      "Bash(npm run typecheck)", "Bash(git add *)", "Bash(git commit *)"
+    ],
+    "ask": ["Bash(npm install *)"],
+    "deny": [
+      "Edit(./test/**)", "Edit(./scripts/**)", "Edit(./.github/**)",
+      "Edit(./eslint.config.js)", "Edit(./package.json)",
+      "Edit(./tsconfig.json)", "Edit(./.claude/settings.json)",
+      "Edit(./.vscode/**)", "Edit(./AGENTS.md)", "Edit(./CLAUDE.md)",
+      "Read(./.env)", "Bash(git push *)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "denyRead": ["./.env"],
+      "denyWrite": [
+        "./test", "./scripts", "./.github", "./eslint.config.js",
+        "./tsconfig.json", "./AGENTS.md", "./CLAUDE.md"
+      ]
+    }
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/quality-gate.ts --hook"
+          }
+        ]
+      }
+    ]
+  }
+}

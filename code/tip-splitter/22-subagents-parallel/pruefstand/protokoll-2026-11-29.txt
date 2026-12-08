@@ -1,0 +1,55 @@
+== Umgebung ==
+v22.23.5
+10.9.9
+git version 2.43.0
+Exit-Code npm ci: 0
+
+== Schritt 1: Etappenbasis und zwei Worktrees ==
+$ git status --short
+?? notiz.txt
+$ git tag etappe-parallel
+Exit-Code: 0
+$ git worktree add ../tip-splitter-a -b parallel-a etappe-parallel
+Exit-Code: 0
+$ git worktree add ../tip-splitter-b -b parallel-b etappe-parallel
+Exit-Code: 0
+$ git worktree list
+<tmp>/tip-splitter    9442be5 [iteration-2]
+<tmp>/tip-splitter-a  9442be5 [parallel-a]
+<tmp>/tip-splitter-b  9442be5 [parallel-b]
+--- im Worktree A ---
+src/split.ts vorhanden: ja
+notiz.txt (nicht committet) vorhanden: nein
+node_modules vorhanden: nein
+Basisprüfung: HEAD = etappe-parallel? ja
+--- Gegenprobe: Worktree vom Default-Branch main statt von der Etappenbasis ---
+src/split.ts im Worktree von main vorhanden: nein
+
+== Schritt 2: Stellvertreter für die Aufträge A und B ==
+Exit-Code npm ci (A): 0
+Exit-Code node --test test/grenzfaelle.test.ts (A): 0
+
+== Schritt 3: Integration in der Hauptsitzung ==
+$ git diff --name-only etappe-parallel parallel-a
+test/grenzfaelle.test.ts
+$ git diff --name-only etappe-parallel parallel-b
+docs/api.md
+$ git switch -c integration etappe-parallel
+Exit-Code: 0
+$ git merge --no-ff --no-edit parallel-a
+Exit-Code: 0
+$ git merge --no-ff --no-edit parallel-b
+Exit-Code: 0
+$ git diff --name-only etappe-parallel integration
+docs/api.md
+test/grenzfaelle.test.ts
+Exit-Code npm test: 0
+# tests 3
+# pass 3
+# fail 0
+Exit-Code npm run lint: 0
+Exit-Code npm run typecheck: 0
+Exit-Code git worktree remove (a): 0
+Exit-Code git worktree remove (b): 0
+$ git worktree list
+<tmp>/tip-splitter  70d50d4 [integration]

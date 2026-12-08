@@ -12,6 +12,7 @@ Die Pfade entsprechen den Angaben im Buch. Steht dort `code/tip-splitter/14-spec
 |---|---|---|
 | `code/tip-splitter/` | Der Tip Splitter, ein bewusst kleines Programm zum Aufteilen einer Rechnung samt Trinkgeld. Startzustand in `start/`, unabhängige Akzeptanztests in `akzeptanztests/`, je Praxiskapitel ein Ordner `NN-<thema>/` | 1 bis 24 |
 | `code/spliit/` | Ergänzungen zur Open-Source-Anwendung [Spliit](https://github.com/spliit-app/spliit) auf einem festen Commit: Auszüge aus Specs, Plänen und Diffs der Fallstudie | 25 bis 28 |
+| `quellen/` | Alle Quellen des Buches je Kapitel, mit anklickbaren Links. Die gedruckte Ausgabe verweist per QR-Code hierher; die Nummern entsprechen den Zahlen in eckigen Klammern im Text | 1 bis 30 |
 
 ## Voraussetzungen
 
@@ -24,7 +25,7 @@ Die Pfade entsprechen den Angaben im Buch. Steht dort `code/tip-splitter/14-spec
 Jede Übung beginnt mit einer frischen Kopie des Startzustands:
 
 ```bash
-git clone <URL dieses Repositorys>
+git clone https://github.com/GregorBiswanger/agentic-engineering-de.git
 cp -r agentic-engineering-de/code/tip-splitter/start ~/tip-splitter-lauf-1
 cd ~/tip-splitter-lauf-1
 npm ci
